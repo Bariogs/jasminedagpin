@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Orders</title>
+    <style>
+        * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+.dashboard {
+    display: flex;
+    justify-content: space-between;
+    gap: 25px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.main-content {
+    flex: 1;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.main-content:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.notification-area {
+    position: relative;
+    width: 60px;
+}
+
+.bell-icon-btn {
+    font-size: 28px;
+    cursor: pointer;
+    padding: 15px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    width: 60px;
+    height: 60px;
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+}
+
+.bell-icon-btn:hover {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+}
+
+.bell-icon-btn:active {
+    transform: scale(0.95);
+}
+
+.badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    padding: 4px 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    box-shadow: 0 3px 10px rgba(245, 87, 108, 0.5);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.completed-orders-container {
+    position: absolute;
+    top: 75px;
+    right: 0;
+    width: 350px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+    display: none;
+    max-height: 500px;
+    overflow-y: auto;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.completed-orders-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.completed-orders-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.completed-orders-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+}
+
+.order-card {
+    border: none;
+    padding: 20px;
+    margin: 15px;
+    border-radius: 12px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.order-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.order-card img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease;
+}
+
+.order-card img:hover {
+    transform: scale(1.05);
+}
+
+.order-details {
+    flex-grow: 1;
+}
+
+.order-details h4 {
+    color: #333;
+    margin-bottom: 5px;
+    font-size: 16px;
+}
+
+.order-details p {
+    color: #666;
+    font-size: 14px;
+    margin: 3px 0;
+}
+
+.order-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.order-actions button {
+    padding: 8px 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.complete-btn {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.complete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+}
+
+.delete-btn {
+    background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+    color: white;
+}
+
+.delete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(238, 9, 121, 0.4);
+}
+
+.order-actions button:active {
+    transform: translateY(0);
+}
+
+#pending_orders_list .order-card {
+    display: block;
+    text-align: center;
+    background: white;
+    border: 2px solid #e0e0e0;
+}
+
+#pending_orders_list .order-card:hover {
+    border-color: #667eea;
+    transform: translateY(-5px);
+}
+
+#pending_orders_list .order-card img {
+    width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+#pending_orders_list .order-actions {
+    margin-top: 15px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+}
+
+.header-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.back-button {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #434343 0%, #000000 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-button:hover {
+    background: linear-gradient(135deg, #000000 0%, #434343 100%);
+    transform: translateX(-5px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.back-button:active {
+    transform: translateX(-3px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    body {
+        padding: 15px;
+    }
+
+    .dashboard {
+        flex-direction: column;
+    }
+
+    .notification-area {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .completed-orders-container {
+        width: 100%;
+        right: auto;
+        left: 0;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+}
+    </style>
+</head>
+<body onload="loadPendingOrder()">
+<div class="header-controls">
+        <a href="admin.html" class="back-button">← Back to Admin</a>
+    </div>
+    <div class="dashboard">
+        <div class="main-content">
+            <h3>Pending Order (Awaiting Confirmation)</h3>
+            <div id="pending_orders_list">
+                </div>
+        </div>
+
+        <div class="notification-area">
+            <button class="bell-icon-btn" onclick="toggleCompletedOrders()">🔔 <span id="completed-count" class="badge" style="display:none;">0</span></button>
+            
+            <div id="completed_orders_container" class="completed-orders-container">
+                <h4>Completed Orders (Local)</h4>
+                <div id="completed_orders_list" style="padding: 10px;">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PENDING_KEY = 'pendingOrder';
+        const COMPLETED_KEY = 'completedOrders'; // Gigamit lang ni para sa Bell Icon
+        const TRANSACTION_HISTORY_KEY = 'transaction_history'; // Key sa receipt-history.html
+
+        function getCompletedOrders() {
+            const completedString = localStorage.getItem(COMPLETED_KEY);
+            return completedString ? JSON.parse(completedString) : [];
+        }
+
+        function loadCompletedOrders() {
+            const completedOrders = getCompletedOrders();
+            const completedList = document.getElementById('completed_orders_list');
+            const badge = document.getElementById('completed-count');
+
+            completedList.innerHTML = '';
+            badge.textContent = completedOrders.length;
+            badge.style.display = completedOrders.length > 0 ? 'block' : 'none';
+
+            if (completedOrders.length === 0) {
+                completedList.innerHTML = '<p>No recently completed orders.</p>';
+                return;
+            }
+
+            completedOrders.forEach((order, index) => {
+                const card = document.createElement('div');
+                card.className = 'order-card';
+                card.style.backgroundColor = '#e8f5e9'; // Light green for completed
+                card.innerHTML = `
+                    <img src="${order.picture_url}" alt="${order.product_name}" style="width: 50px; height: 50px;">
+                    <div class="order-details">
+                        <p><strong>${order.product_name}</strong></p>
+                        <small>${order.timestamp}</small>
+                    </div>
+                    <button class="delete-btn" onclick="deleteCompletedOrder(${index})" style="padding: 5px;">&times;</button>
+                `;
+                completedList.appendChild(card);
+            });
+        }
+        
+        function toggleCompletedOrders() {
+            const content = document.getElementById('completed_orders_container');
+            
+            if (content.style.display === 'block') {
+                content.style.display = 'none'; 
+            } else {
+                loadCompletedOrders(); 
+                content.style.display = 'block'; 
+            }
+        }
+
+
+        function loadPendingOrder() {
+            const orderDataString = localStorage.getItem(PENDING_KEY);
+            const pendingList = document.getElementById('pending_orders_list');
+            pendingList.innerHTML = ''; 
+
+            if (orderDataString) {
+                const order = JSON.parse(orderDataString);
+                
+                const card = document.createElement('div');
+                card.className = 'order-card';
+                card.style.backgroundColor = '#fff3e0'; // Light orange for pending
+                card.innerHTML = `
+                    <img src="${order.picture_url}" alt="${order.product_name}">
+                    <div class="order-details">
+                        <p><strong>Name:</strong> ${order.product_name}</p>
+                        <p><strong>Code:</strong> ${order.code_number}</p>
+                        <p><strong>Price:</strong> Php ${parseFloat(order.price).toFixed(2)}</p>
+                        <p><strong>Payment:</strong> ${order.payment_method}</p>
+                    </div>
+                    <div class="order-actions">
+                        <button class="complete-btn" onclick="completeOrder('${order.code_number}')">Complete the Order</button>
+                        <button class="delete-btn" onclick="deletePendingOrder()">Delete</button>
+                    </div>
+                `;
+                pendingList.appendChild(card);
+            } else {
+                pendingList.innerHTML = '<p>No pending order found. Please submit an order in `payment.html`.</p>';
+            }
+        }
+
+        function deletePendingOrder() {
+            localStorage.removeItem(PENDING_KEY);
+            loadPendingOrder(); 
+            alert("Pending order successfully deleted from Dashboard.");
+        }
+        
+        // ---------- UPDATED COMPLETE ORDER FUNCTION (NO REDIRECTION) ----------
+        function completeOrder(codeNumber) {
+            const orderDataString = localStorage.getItem(PENDING_KEY);
+            if (!orderDataString) return;
+
+            const orderToComplete = JSON.parse(orderDataString);
+            orderToComplete.timestamp = new Date().toLocaleString(); 
+
+            // 1. I-format ang data para sa Receipt History
+            const transactionRecord = {
+                id: 'TXN-' + Date.now().toString().slice(-6), 
+                date: orderToComplete.timestamp,
+                total: `₱${parseFloat(orderToComplete.price).toFixed(2)}`, 
+                itemCount: 1,
+                method: orderToComplete.payment_method,
+                items: [{ 
+                    name: orderToComplete.product_name, 
+                    quantity: 1, 
+                    price: orderToComplete.price,
+                    code: orderToComplete.code_number // I-apil ang code number
+                }]
+            };
+
+            // 2. Kuhaon ang kasamtangan nga transaction history
+            let history = JSON.parse(localStorage.getItem(TRANSACTION_HISTORY_KEY) || '[]');
+            
+            // 3. Idugang ang bag-ong transaction record
+            history.push(transactionRecord);
+            
+            // 4. E-save ang updated history
+            localStorage.setItem(TRANSACTION_HISTORY_KEY, JSON.stringify(history));
+
+            // 5. I-delete ang order gikan sa pending list
+            localStorage.removeItem(PENDING_KEY);
+
+            // 6. I-alert nga na-save na ang order (WALA'Y REDIRECTION)
+            alert(`Order ${codeNumber} successfully completed and saved to Transaction History! (You are still on this page).`);
+            
+            // 7. I-reload ang pending list para mawala ang card
+            loadPendingOrder();
+            // loadCompletedOrders(); // Optional: i-update ang bell icon kung gusto nimo
+        }
+        // ----------------------------------------------------
+
+
+        function deleteCompletedOrder(index) {
+            let completedOrders = getCompletedOrders();
+            completedOrders.splice(index, 1);
+            localStorage.setItem(COMPLETED_KEY, JSON.stringify(completedOrders));
+
+            loadCompletedOrders(); 
+            alert("Completed order successfully deleted.");
+        }
+
+        // Tawgon ang functions pag-load sa page.
+        window.onload = function() {
+            loadPendingOrder();
+            loadCompletedOrders(); 
+        };
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canteen Management System - Home</title>
+    <link rel="stylesheet" href="style.css"> <style>
+        /* --- 1. Background and Global Styles --- */
+        /* --- 1. Global Reset & Typography (Enhanced) --- */
+:root {
+    /* Define a color palette for easy updates */
+    --primary-color: #ff6347; /* Tomato Red - common in food/restaurant themes */
+    --secondary-color: #3b82f6; /* A clean blue for contrast/CTAs */
+    --text-dark: #2c3e50; /* Darker text for contrast */
+    --background-light: #fefefe;
+    --background-subtle: #f4f7f9;
+    --shadow-subtle: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    color: var(--text-dark); /* Use defined variable */
+    background: var(--background-subtle);
+    overflow-x: hidden;
+    line-height: 1.6; /* Better readability */
+}
+
+/* --- 2. Hero Section (Enhanced) --- */
+.hero-section {
+    height: 100vh;
+    width: 100%;
+    /* Subtle shift to the linear-gradient for moodier, richer colors */
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.7)), 
+                      url('https://images.unsplash.com/photo-1541745537418-50854d4bd280?fit=crop&w=1920&q=80');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    /* Add a subtle animation/fixed effect for depth */
+    background-attachment: fixed; 
+}
+
+/* --- 3. Navigation Bar (Header) (Enhanced) --- */
+.header {
+    position: fixed; /* Changed to fixed for a persistent nav */
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px; /* Increased padding */
+    z-index: 1000;
+    /* Add a transition for background if you want a 'sticky' effect on scroll */
+    transition: background-color 0.3s ease; 
+}
+
+/* Example of a sticky class (requires JS to add/remove on scroll) */
+.header.scrolled {
+    background-color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 15px 60px;
+}
+.header.scrolled .logo, .header.scrolled .nav-links a {
+    color: var(--text-dark);
+}
+.header.scrolled .nav-links .cta-button {
+    color: white; /* CTA text remains white */
+}
+
+
+.logo {
+    color: white;
+    font-size: 2em; /* Slightly larger */
+    font-weight: 800; /* Bolder */
+    text-decoration: none;
+    letter-spacing: 1px;
+    animation: fadeInDown 1s ease-out; 
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 1.05em;
+    margin-left: 35px; /* Slightly more spacing */
+    padding: 8px 18px; 
+    border-radius: 50px; /* Pill shape for modern look */
+    transition: background-color 0.3s, color 0.3s, transform 0.2s;
+}
+
+.nav-links a:hover {
+    background-color: rgba(255, 255, 255, 0.25); /* Slightly less transparent */
+    transform: translateY(-2px); /* Subtle lift on hover */
+}
+
+.nav-links .cta-button {
+    background-color: var(--primary-color); /* Use primary color */
+    border: 2px solid var(--primary-color);
+    color: white; /* Ensure text is white */
+    font-weight: 700;
+    margin-left: 40px;
+    box-shadow: 0 4px 10px rgba(255, 99, 71, 0.4); /* Button shadow */
+}
+
+.nav-links .cta-button:hover {
+    background-color: #e5533d; /* Darker primary color on hover */
+    border-color: #e5533d;
+    transform: translateY(-3px) scale(1.02); /* More pronounced lift/scale */
+    box-shadow: 0 6px 15px rgba(255, 99, 71, 0.6);
+}
+
+/* --- 4. Hero Content and Animation (Enhanced) --- */
+.hero-content {
+    max-width: 900px; /* Wider content area */
+    color: white;
+    padding: 0 20px; /* Ensure padding on smaller screens */
+}
+
+.hero-content h1 {
+    font-size: 5em; /* Bigger heading for impact */
+    margin-bottom: 25px;
+    font-weight: 900; /* Extra bold */
+    letter-spacing: -1px;
+    text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.7); /* Darker, more pronounced shadow */
+    animation: fadeInScale 1s ease-out 0.5s forwards;
+    opacity: 0; 
+}
+
+.hero-content p {
+    font-size: 1.6em; 
+    margin-bottom: 50px; /* More space before the next element (button) */
+    font-weight: 400; /* Slightly heavier than 300 for better readability */
+    max-width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+    animation: fadeInUp 1s ease-out 1s forwards;
+    opacity: 0;
+}
+
+.hero-button {
+    display: inline-block;
+    padding: 15px 35px;
+    background-color: var(--primary-color);
+    color: white;
+    text-decoration: none;
+    font-size: 1.2em;
+    font-weight: 700;
+    border-radius: 50px;
+    box-shadow: var(--shadow-subtle);
+    transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    animation: fadeInUp 1s ease-out 1.5s forwards; /* Animated entrance */
+    opacity: 0;
+}
+
+.hero-button:hover {
+    background-color: #e5533d;
+    transform: translateY(-5px); /* More significant lift */
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* --- 5. Keyframe Animations (Unchanged, but crucial) --- */
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.9); } /* Subtle scale change */
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+    </style>
+</head>
+<body>
+
+    <div class="hero-section">
+        
+        <header class="header">
+            <a href="index.html" class="logo">CMS 🍴</a>
+            <nav class="nav-links">
+                <a href="login.html" class="cta-button">Login / Sign Up</a>
+            </nav>
+        </header>
+
+        <div class="hero-content">
+            <h1>Canteen Management System</h1>
+            <p>Streamline your orders, and serve happiness faster.</p>
+            <p style="font-size: 1em; animation: fadeInUp 1s ease-out 1.5s forwards; opacity: 0;">
+                Get started today by logging in or creating a new account.
+            </p>
+        </div>
+    </div>
+
+    <section id="about" style="padding: 80px 50px; text-align: center; background-color: white;">
+        <h2 style="color: #3b82f6; font-size: 2em;">What is the CMS?</h2>
+        <p style="max-width: 800px; margin: 20px auto; line-height: 1.6;">
+            The **Canteen Management System** is a modern, web-based solution designed to automate the daily operations of institutional or corporate canteens. It handles everything from **menu display and digital ordering** for users to **transaction history and inventory management** for administrators. Our goal is to reduce wait times and improve efficiency for everyone.
+        </p>
+    </section>
+
+</body>
+</html>

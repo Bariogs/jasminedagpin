@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Catalog View</title>
+    <style>
+        /* ---------------------------------------- */
+       /* Import Poppins font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+/* ========================================== */
+/* CSS VARIABLES */
+/* ========================================== */
+:root {
+    --primary-blue: #3b82f6;
+    --primary-blue-dark: #2563eb;
+    --success-green: #10b981;
+    --success-green-dark: #059669;
+    --danger-red: #dc3545;
+    --background-light: #f4f7f9;
+    --background-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --text-dark: #1f2937;
+    --text-subtle: #4b5563;
+    --border-light: #e0e7ff;
+    --white: #ffffff;
+    --radius-small: 8px;
+    --radius-medium: 12px;
+    --radius-large: 50px;
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
+    --shadow-xl: 0 15px 40px rgba(0, 0, 0, 0.2);
+    --transition: all 0.3s ease;
+}
+
+/* ========================================== */
+/* GLOBAL STYLES */
+/* ========================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 30px 0;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    color: var(--text-dark);
+    text-align: center;
+    min-height: 100vh;
+}
+
+/* ========================================== */
+/* HEADER & SEARCH RESULTS */
+/* ========================================== */
+#search-results {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+h2 {
+    color: var(--primary-blue);
+    margin-bottom: 40px;
+    font-weight: 700;
+    font-size: 2.4em;
+    letter-spacing: -0.5px;
+    border-bottom: 3px solid var(--primary-blue);
+    padding-bottom: 15px;
+    display: inline-block;
+    text-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+    position: relative;
+    animation: slideInDown 0.6s ease;
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+h2::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-blue), var(--success-green));
+    transition: width 0.6s ease;
+}
+
+h2:hover::after {
+    width: 100%;
+}
+
+#no-products-message {
+    margin-top: 50px;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, var(--white) 0%, #f9fafb 100%);
+    border-radius: var(--radius-medium);
+    box-shadow: var(--shadow-md);
+    font-size: 1.2em;
+    color: var(--text-subtle);
+    border: 2px dashed var(--border-light);
+    animation: fadeIn 0.8s ease;
+}
+
+/* History Link */
+#history-link {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    text-decoration: none;
+    color: var(--white);
+    background: linear-gradient(135deg, var(--success-green) 0%, var(--success-green-dark) 100%);
+    padding: 12px 24px;
+    border-radius: var(--radius-large);
+    font-weight: 600;
+    font-size: 0.95em;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    transition: var(--transition);
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#history-link:hover {
+    background: linear-gradient(135deg, var(--success-green-dark) 0%, var(--success-green) 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+}
+
+#history-link:active {
+    transform: translateY(-1px);
+}
+
+/* ========================================== */
+/* PRODUCT LIST GRID */
+/* ========================================== */
+.product-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+    padding: 0;
+    animation: fadeIn 0.8s ease;
+}
+
+/* ========================================== */
+/* PRODUCT CARD STYLES */
+/* ========================================== */
+.product-card {
+    background: linear-gradient(135deg, var(--white) 0%, #f9fafb 100%);
+    padding: 25px;
+    border-radius: var(--radius-medium);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    transition: var(--transition);
+    overflow: hidden;
+    position: relative;
+    border: 2px solid transparent;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+.product-card:nth-child(1) { animation-delay: 0.1s; }
+.product-card:nth-child(2) { animation-delay: 0.2s; }
+.product-card:nth-child(3) { animation-delay: 0.3s; }
+.product-card:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.product-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-blue), var(--success-green));
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover::before {
+    transform: scaleX(1);
+}
+
+.product-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: var(--shadow-xl);
+    border-color: var(--border-light);
+}
+
+/* Product Image */
+.product-card img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    border-radius: var(--radius-small);
+    margin: 0 auto 20px;
+    display: block;
+    flex-shrink: 0;
+    transition: var(--transition);
+    background: #fafafa;
+    padding: 10px;
+}
+
+.product-card:hover img {
+    transform: scale(1.08);
+}
+
+/* Product Name */
+.product-card h4 {
+    margin: 15px 0 10px;
+    font-size: 1.2em;
+    color: var(--text-dark);
+    min-height: 3em;
+    flex-grow: 1;
+    font-weight: 600;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Product Price */
+.product-card p {
+    color: var(--success-green);
+    font-weight: 700;
+    font-size: 1.8em;
+    margin: 10px 0 20px;
+    flex-shrink: 0;
+    text-shadow: 0 2px 4px rgba(16, 185, 129, 0.1);
+    animation: priceGlow 2s ease infinite;
+}
+
+@keyframes priceGlow {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.03);
+    }
+}
+
+/* ========================================== */
+/* ACTION BUTTONS */
+/* ========================================== */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
+    flex-shrink: 0;
+}
+
+.buy-now-btn {
+    padding: 14px 32px;
+    border: none;
+    border-radius: var(--radius-large);
+    cursor: pointer;
+    font-size: 1.05em;
+    font-weight: 600;
+    transition: var(--transition);
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+    color: var(--white);
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.buy-now-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.buy-now-btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.buy-now-btn:hover {
+    background: linear-gradient(135deg, var(--primary-blue-dark) 0%, var(--primary-blue) 100%);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.6);
+    transform: translateY(-3px);
+}
+
+.buy-now-btn:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+/* ========================================== */
+/* DASHBOARD LAYOUT */
+/* ========================================== */
+.dashboard {
+    display: flex;
+    justify-content: space-between;
+    gap: 25px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.main-content {
+    flex: 1;
+    padding: 30px;
+    background: var(--white);
+    border-radius: 15px;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+}
+
+.main-content:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ========================================== */
+/* HEADER CONTROLS */
+/* ========================================== */
+.header-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--border-light);
+}
+
+.back-button {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-small);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: var(--transition);
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-button:hover {
+    background: linear-gradient(135deg, #5a6268 0%, #6c757d 100%);
+    transform: translateX(-5px);
+    box-shadow: 0 6px 18px rgba(108, 117, 125, 0.4);
+}
+
+/* ========================================== */
+/* NOTIFICATION AREA */
+/* ========================================== */
+.notification-area {
+    position: relative;
+    width: 60px;
+}
+
+.bell-icon-btn {
+    font-size: 28px;
+    cursor: pointer;
+    padding: 15px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    width: 60px;
+    height: 60px;
+    box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4);
+    transition: var(--transition);
+}
+
+.bell-icon-btn:hover {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 8px 30px rgba(59, 130, 246, 0.6);
+}
+
+.badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    padding: 4px 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--danger-red) 0%, #c82333 100%);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: bold;
+    box-shadow: 0 3px 10px rgba(220, 53, 69, 0.5);
+    animation: badgePulse 2s infinite;
+}
+
+@keyframes badgePulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+/* ========================================== */
+/* RESPONSIVE DESIGN */
+/* ========================================== */
+@media (max-width: 768px) {
+    body {
+        padding: 15px 0;
+    }
+
+    #search-results {
+        padding: 0 15px;
+    }
+
+    .product-list {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    h2 {
+        font-size: 2em;
+        margin-bottom: 30px;
+    }
+
+    .dashboard {
+        flex-direction: column;
+    }
+
+    #history-link {
+        padding: 10px 18px;
+        font-size: 0.9em;
+    }
+}
+
+@media (max-width: 650px) {
+    .product-list {
+        grid-template-columns: 1fr;
+    }
+
+    h2 {
+        font-size: 1.8em;
+    }
+
+    .product-card {
+        padding: 20px;
+    }
+
+    .product-card img {
+        max-height: 150px;
+    }
+
+    .product-card h4 {
+        font-size: 1.1em;
+    }
+
+    .product-card p {
+        font-size: 1.6em;
+    }
+
+    .buy-now-btn {
+        padding: 12px 24px;
+        font-size: 1em;
+    }
+}
+
+    </style>
+</head>
+<body onload="loadProducts()">
+
+<a href="receipt-history.html" id="history-link">
+    📦 View Order History
+</a>
+
+<div id="search-results">
+    <h2>Our Latest Products</h2>
+    <div class="product-list" id="productList">
+        </div>
+    <p id="no-products-message" style="display:none;">No products available at the moment.</p>
+</div>
+
+<script>
+const productList = document.getElementById('productList');
+const NO_PRODUCTS_MESSAGE = document.getElementById('no-products-message');
+const searchHeader = document.querySelector('#search-results h2'); 
+
+const SEARCH_STORAGE_KEY = 'search_products';
+const CART_STORAGE_KEY = 'shopping_cart';
+
+// ----------------------------------------
+// HELPER FUNCTIONS
+// ----------------------------------------
+
+/**
+ * Retrieves a URL parameter (like 'query') from the current page address.
+ */
+function getQueryParam(param) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(param);
+}
+
+// ----------------------------------------
+// BUY ACTION (UPDATED LOGIC)
+// ----------------------------------------
+
+/**
+ * Clears the existing cart, adds the selected product, and redirects to payment.html.
+ */
+window.buyNow = function(name, price, id) {
+    const fixedPrice = parseFloat(price).toFixed(2);
+    
+    // 1. Define the item to be purchased (Quantity is 1 for a 'Buy Now')
+    const itemToBuy = [{
+        id: id,
+        name: name,
+        price: fixedPrice,
+        quantity: 1
+    }];
+
+    // 2. Clear the cart and replace it with the single item
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(itemToBuy));
+
+    // 3. Redirect to the payment page
+    window.location.href = 'payment.html';
+};
+
+// ----------------------------------------
+// PRODUCT LOADING & RENDERING
+// ----------------------------------------
+
+/**
+ * Renders a single product card to the DOM.
+ */
+function createProductCard(name, price, imageUrl, productId) {
+    const fixedPrice = parseFloat(price).toFixed(2);
+    // NOTE: Passing the 'productId' to the buyNow function
+    return `
+        <div class="product-card" data-product-id="${productId}">
+            <img src="${imageUrl}" alt="${name}">
+            <h4>${name}</h4>
+            <p>₱${fixedPrice}</p>
+            <div class="action-buttons">
+                <button class="buy-now-btn" onclick="buyNow('${name}', '${fixedPrice}', '${productId}')">Buy Now</button>
+            </div>
+        </div>
+    `;
+}
+
+/**
+ * Loads products, filters them based on the URL query, and renders the result.
+ */
+window.loadProducts = function() {
+    const storedData = localStorage.getItem(SEARCH_STORAGE_KEY);
+    const filterQuery = getQueryParam('query') || ''; 
+    const query = filterQuery.toLowerCase().trim();
+    
+    // --- 1. Handle initial state (no products saved) ---
+    if (!storedData || JSON.parse(storedData).length === 0) {
+        productList.innerHTML = '';
+        if (searchHeader) {
+            searchHeader.textContent = "Product Catalog View";
+        }
+        NO_PRODUCTS_MESSAGE.textContent = "No products available at the moment.";
+        NO_PRODUCTS_MESSAGE.style.display = 'block';
+        return;
+    }
+
+    const products = JSON.parse(storedData);
+    let cardsHTML = '';
+    let productsFound = 0;
+
+    // --- 2. Update Header based on query ---
+    if (searchHeader) {
+        if (query) {
+            searchHeader.textContent = `Search Results for: "${filterQuery}"`;
+        } else {
+            searchHeader.textContent = "Our Latest Products";
+        }
+    }
+    
+    // --- 3. Filter and Render Products ---
+    products.forEach(product => {
+        if (!query || product.name.toLowerCase().includes(query)) {
+            cardsHTML += createProductCard(
+                product.name, 
+                product.price, 
+                product.dataUrl, 
+                product.id
+            );
+            productsFound++;
+        }
+    });
+    
+    productList.innerHTML = cardsHTML;
+    
+    // --- 4. Handle Search Results Message ---
+    if (productsFound === 0) {
+        NO_PRODUCTS_MESSAGE.textContent = `Sorry, no products were found matching "${filterQuery}".`;
+        NO_PRODUCTS_MESSAGE.style.display = 'block';
+    } else {
+        NO_PRODUCTS_MESSAGE.style.display = 'none';
+    }
+};
+    
+</script>
+</body>
+</html>

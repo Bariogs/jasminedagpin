@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    
+    <style>
+        /* Basic Reset and Global Styles */
+        /* --- 1. Global Variables & Body (Refined) --- */
+     :root {
+    /* Primary Colors - Rich, sophisticated palette */
+    --primary-blue: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #3b82f6;
+    --success-green: #10b981;
+    --success-hover: #059669;
+    --danger-red: #ef4444;
+    --danger-hover: #dc2626;
+    
+    /* Neutral Colors - Modern grayscale */
+    --text-dark: #0f172a;
+    --text-medium: #475569;
+    --text-light: #64748b;
+    --background-light: #f8fafc;
+    --background-white: #ffffff;
+    --border-light: #e2e8f0;
+    --border-medium: #cbd5e1;
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+    --gradient-success: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+    --gradient-danger: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+    
+    /* Radius */
+    --radius-pill: 50px;
+    --radius-card: 16px;
+    --radius-small: 8px;
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --shadow-glow: 0 0 20px rgba(37, 99, 235, 0.3);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom, #f8fafc 0%, #f1f5f9 100%);
+    color: var(--text-dark);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ------------------ NAVIGATION BAR (HEADER) ------------------ */
+.header {
+    background: var(--background-white);
+    padding: 18px 60px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-light);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.header:hover::before {
+    opacity: 1;
+}
+
+/* Logo Styling */
+.logo {
+    font-size: 2em;
+    font-weight: 900;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+    letter-spacing: -1px;
+    transition: all 0.3s ease;
+    position: relative;
+    display: inline-block;
+}
+
+.logo::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.logo:hover::after {
+    width: 100%;
+}
+
+.logo:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+/* ------------------ SEARCH CONTAINER ------------------ */
+.search-container {
+    display: flex;
+    align-items: center;
+    background: var(--background-light);
+    box-shadow: var(--shadow-sm);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.search-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-pill);
+    padding: 2px;
+    background: var(--gradient-primary);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.search-container:focus-within {
+    box-shadow: var(--shadow-glow), var(--shadow-md);
+    background: var(--background-white);
+    transform: translateY(-1px);
+}
+
+.search-container:focus-within::before {
+    opacity: 1;
+}
+
+.search-container input[type="text"] {
+    padding: 14px 24px;
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 400px;
+    font-size: 1em;
+    color: var(--text-dark);
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+.search-container input[type="text"]::placeholder {
+    color: var(--text-light);
+    font-weight: 400;
+}
+
+.search-container input[type="text"]:focus {
+    width: 450px;
+}
+
+.search-container button {
+    padding: 14px 28px;
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    z-index: 2;
+}
+
+.search-container button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.search-container button:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.search-container button:hover {
+    box-shadow: var(--shadow-lg);
+    transform: scale(1.05);
+}
+
+.search-container button:active {
+    transform: scale(0.98);
+}
+
+/* ------------------ USER ACTIONS ------------------ */
+.user-actions {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    position: relative;
+}
+
+/* Profile Button */
+.profile-button {
+    background: var(--background-light);
+    border: 2px solid var(--border-light);
+    cursor: pointer;
+    font-size: 1.6em;
+    color: var(--text-medium);
+    padding: 12px;
+    border-radius: 50%;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+}
+
+.profile-button::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.3s ease;
+}
+
+.profile-button:hover {
+    color: var(--primary-blue);
+    background: var(--background-white);
+    border-color: var(--primary-blue);
+    transform: translateY(-2px) rotate(5deg);
+    box-shadow: var(--shadow-lg);
+}
+
+.profile-button:hover::before {
+    opacity: 0.1;
+}
+
+.profile-button.active {
+    color: var(--background-white);
+    background: var(--gradient-primary);
+    border-color: var(--primary-blue);
+    box-shadow: var(--shadow-glow);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(37, 99, 235, 0);
+    }
+}
+
+/* Order History Button */
+.history-button {
+    text-decoration: none;
+    padding: 12px 28px;
+    background: var(--gradient-success);
+    color: white;
+    border-radius: var(--radius-pill);
+    font-size: 0.95em;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.history-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s ease;
+}
+
+.history-button:hover::before {
+    left: 100%;
+}
+
+.history-button:hover {
+    background: var(--gradient-success);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.history-button:active {
+    transform: translateY(0);
+}
+
+/* ------------------ PROFILE INFO MODAL ------------------ */
+#profileInfo {
+    position: absolute;
+    top: 65px;
+    right: 0;
+    background: var(--background-white);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-xl);
+    width: 320px;
+    padding: 24px;
+    z-index: 1000;
+    display: none;
+    text-align: left;
+    transform-origin: top right;
+    animation: dropIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    backdrop-filter: blur(10px);
+}
+
+@keyframes dropIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+#profileInfo::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    right: 20px;
+    width: 16px;
+    height: 16px;
+    background: var(--background-white);
+    border-left: 1px solid var(--border-light);
+    border-top: 1px solid var(--border-light);
+    transform: rotate(45deg);
+}
+
+#profileInfo h4 {
+    margin-top: 0;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    border-bottom: 2px solid var(--border-light);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    font-size: 1.3em;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+/* Detail Items */
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    padding: 10px;
+    border-radius: var(--radius-small);
+    transition: background-color 0.2s ease;
+}
+
+.detail-item:hover {
+    background-color: var(--background-light);
+}
+
+.detail-label {
+    font-weight: 700;
+    color: var(--text-medium);
+    flex-shrink: 0;
+    margin-right: 12px;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.detail-value {
+    color: var(--text-dark);
+    text-align: right;
+    word-break: break-all;
+    font-size: 0.95em;
+    font-weight: 500;
+}
+
+/* Logout Button */
+.logout-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    background: var(--gradient-danger);
+    color: white;
+    border: none;
+    border-radius: var(--radius-card);
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 1em;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.logout-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.logout-btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.logout-btn:hover {
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.logout-btn:active {
+    transform: translateY(0);
+}
+
+/* ------------------ MAIN CONTENT ------------------ */
+.main-content {
+    padding: 60px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.main-content h1 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 3em;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ------------------ RESPONSIVE DESIGN ------------------ */
+@media (max-width: 1024px) {
+    .header {
+        padding: 15px 30px;
+    }
+    
+    .search-container input[type="text"] {
+        width: 300px;
+    }
+    
+    .search-container input[type="text"]:focus {
+        width: 320px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header {
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 15px 20px;
+    }
+    
+    .logo {
+        font-size: 1.5em;
+    }
+    
+    .search-container {
+        order: 3;
+        width: 100%;
+    }
+    
+    .search-container input[type="text"] {
+        width: 100%;
+    }
+    
+    .search-container input[type="text"]:focus {
+        width: 100%;
+    }
+    
+    #profileInfo {
+        right: 10px;
+        width: calc(100vw - 40px);
+        max-width: 320px;
+    }
+    
+    .main-content h1 {
+        font-size: 2em;
+    }
+}
+
+/* ------------------ SMOOTH SCROLLING ------------------ */
+html {
+    scroll-behavior: smooth;
+}
+
+/* ------------------ ACCESSIBILITY ------------------ */
+*:focus-visible {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 2px;
+}
+
+/* ------------------ LOADING STATES ------------------ */
+@keyframes shimmer {
+    0% {
+        background-position: -1000px 0;
+    }
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
+.loading {
+    animation: shimmer 2s infinite;
+    background: linear-gradient(to right, var(--background-light) 0%, var(--border-light) 50%, var(--background-light) 100%);
+    background-size: 1000px 100%;
+}
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <a href="#" class="logo">Canteen</a>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Search products...">
+        <button type="submit" id="searchButton">Search</button>
+    </div>
+    
+    <div class="user-actions">
+        
+        <a href="receipt-history.html" class="history-button">
+            View Order History
+        </a>
+
+        <button class="profile-button" id="profileButton" aria-label="User Profile">
+            👤
+        </button>
+        
+        <div id="profileInfo">
+            <h4 id="welcomeMessage">Profile Details</h4>
+            
+            <div class="detail-item">
+                <span class="detail-label">Name:</span>
+                <span class="detail-value" id="userName">Loading...</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Email:</span>
+                <span class="detail-value" id="userEmail">Loading...</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Contact:</span>
+                <span class="detail-value" id="userContact">Loading...</span>
+            </div>
+            
+            <button class="logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+    </div>
+    
+</div>
+
+<div class="main-content">
+    <h1>Welcome Back to the Store!</h1>
+    <p>Use the search bar to find products or check your profile in the top-right corner.</p>
+</div>
+
+<script>
+    // --- GLOBAL CONSTANTS ---
+    const CURRENT_USER_KEY = 'current_user'; 
+    const searchInput = document.getElementById('searchInput');
+    const searchButton = document.getElementById('searchButton');
+    const profileButton = document.getElementById('profileButton');
+    const profileInfoPanel = document.getElementById('profileInfo');
+
+
+    // ------------------------------------------------
+    // 1. USER PROFILE AND LOGOUT LOGIC
+    // ------------------------------------------------
+
+    /**
+     * Loads user data from Local Storage and displays it in the profile fields.
+     * Redirects to index.html if no user is found (security check).
+     */
+    function loadUserProfile() {
+        const userJson = localStorage.getItem(CURRENT_USER_KEY);
+        
+        // 1. Redirect if no session found
+        if (!userJson) {
+            alert('Your session has expired or you are not logged in. Redirecting to login page.');
+            window.location.href = 'index.html'; 
+            return;
+        }
+
+        // 2. Parse user data
+        const user = JSON.parse(userJson);
+
+        // 3. Get and update elements in the profile dropdown
+        const welcomeMessageElement = document.getElementById('welcomeMessage');
+        const userNameElement = document.getElementById('userName');
+        const userEmailElement = document.getElementById('userEmail');
+        const userContactElement = document.getElementById('userContact');
+        
+        if (welcomeMessageElement) {
+            welcomeMessageElement.textContent = `${user.name}'s Profile`;
+        }
+        if (userNameElement) {
+            userNameElement.textContent = user.name || 'N/A';
+        }
+        if (userEmailElement) {
+            userEmailElement.textContent = user.email || 'N/A';
+        }
+        if (userContactElement) {
+            userContactElement.textContent = user.contact || 'N/A';
+        }
+    }
+
+    /**
+     * Clears the user session and redirects to the login page.
+     */
+    function handleLogout() {
+        localStorage.removeItem(CURRENT_USER_KEY); // Remove session data
+        alert('Logged out successfully. See you soon!');
+        window.location.href = 'index.html'; 
+    }
+
+    // ------------------------------------------------
+    // 2. SEARCH FUNCTIONALITY (Redirects to search.html)
+    // ------------------------------------------------
+    function handleSearch() {
+        const query = searchInput.value.trim(); 
+        if (query) {
+            const encodedQuery = encodeURIComponent(query);
+            // Redirects to the product catalog/search results page
+            window.location.href = `search.html?query=${encodedQuery}`;
+        } else {
+            alert("Please enter a search term.");
+        }
+    }
+
+    // ------------------------------------------------
+    // 3. PROFILE BUTTON FUNCTIONALITY (Toggle Display)
+    // ------------------------------------------------
+
+    profileButton.addEventListener('click', function() {
+        // Toggle the display and the 'active' class on the button
+        if (profileInfoPanel.style.display === 'block') {
+            profileInfoPanel.style.display = 'none';
+            profileButton.classList.remove('active');
+        } else {
+            profileInfoPanel.style.display = 'block';
+            profileButton.classList.add('active');
+        }
+    });
+
+    // Optional: Hide the panel if the user clicks anywhere else on the page
+    document.addEventListener('click', function(event) {
+        // Check if the click occurred outside of the profile button and the info panel
+        if (!profileButton.contains(event.target) && !profileInfoPanel.contains(event.target)) {
+            profileInfoPanel.style.display = 'none';
+            profileButton.classList.remove('active');
+        }
+    });
+
+    // ------------------------------------------------
+    // 4. INITIALIZATION
+    // ------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+        loadUserProfile();
+        
+        // Attach search listeners
+        searchButton.addEventListener('click', handleSearch);
+        searchInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                handleSearch();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History</title>
+    <style>
+     /* --- 1. Global Variables --- */
+:root {
+    --primary-blue: #007bff; 
+    --success-green: #28a745; 
+    --danger-red: #dc3545; 
+    --background-color: #f8f9fa; 
+    --text-dark: #343a40; 
+    --text-subtle: #6c757d; 
+    --border-light: #e9ecef;
+    --radius-default: 10px;
+    --shadow-subtle: 0 6px 20px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 30px 20px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    color: var(--text-dark);
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+h2 {
+    color: var(--primary-blue);
+    margin-bottom: 25px;
+    font-weight: 700;
+    border-bottom: 3px solid var(--primary-blue);
+    padding-bottom: 12px;
+    display: inline-block;
+    text-shadow: 0 2px 4px rgba(0, 123, 255, 0.1);
+    animation: fadeInDown 0.6s ease;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Dashboard Layout */
+.dashboard {
+    display: flex;
+    justify-content: space-between;
+    gap: 25px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.main-content {
+    flex: 1;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    border: none;
+    box-shadow: var(--shadow-subtle);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.main-content:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+/* Header Controls */
+.header-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--border-light);
+}
+
+.back-button {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, var(--text-subtle) 0%, #5a6268 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-button:hover {
+    background: linear-gradient(135deg, #5a6268 0%, var(--text-subtle) 100%);
+    transform: translateX(-5px);
+    box-shadow: 0 6px 18px rgba(108, 117, 125, 0.4);
+}
+
+.back-button:active {
+    transform: translateX(-3px) scale(0.98);
+}
+
+/* Transaction Card Styles */
+.transaction-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-default);
+    box-shadow: var(--shadow-subtle);
+    text-align: left;
+    position: relative;
+    border-left: 5px solid var(--primary-blue);
+    transition: all 0.3s ease;
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.transaction-card:hover {
+    transform: translateX(5px);
+    box-shadow: var(--shadow-hover);
+    border-left-width: 8px;
+}
+
+.header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed var(--border-light);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.id-date-group {
+    font-size: 0.9em;
+    color: var(--text-subtle);
+}
+
+.transaction-id {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 3px;
+    font-size: 1.05em;
+}
+
+.total-amount {
+    font-size: 1.9em;
+    font-weight: 700;
+    color: var(--success-green);
+    text-shadow: 0 2px 4px rgba(40, 167, 69, 0.1);
+    animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95em;
+    color: var(--text-subtle);
+    margin-bottom: 12px;
+    padding: 5px 0;
+}
+
+.payment-method {
+    font-weight: 600;
+    color: var(--primary-blue);
+    background: rgba(0, 123, 255, 0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.9em;
+}
+
+/* Item List and Toggle */
+.items-toggle {
+    cursor: pointer;
+    color: var(--primary-blue);
+    font-size: 0.9em;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 8px 16px;
+    background: rgba(0, 123, 255, 0.05);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.items-toggle:hover {
+    background: rgba(0, 123, 255, 0.15);
+    transform: translateX(5px);
+}
+
+.items-list {
+    display: none;
+    padding: 15px;
+    border: 2px solid var(--border-light);
+    border-radius: 8px;
+    background: linear-gradient(135deg, #fcfcfc 0%, #f8f9fa 100%);
+    margin-top: 10px;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+    }
+    to {
+        opacity: 1;
+        max-height: 500px;
+    }
+}
+
+.items-list .item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dotted var(--border-light);
+    font-size: 0.9em;
+    transition: background 0.2s ease;
+}
+
+.items-list .item:hover {
+    background: rgba(0, 123, 255, 0.03);
+    padding-left: 5px;
+}
+
+.items-list .item:last-child {
+    border-bottom: none;
+}
+
+.items-list .item span:first-child {
+    color: var(--text-dark);
+    font-weight: 500;
+}
+
+.items-list .item span:last-child {
+    color: var(--success-green);
+    font-weight: 600;
+}
+
+/* Delete Button */
+.delete-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(220, 53, 69, 0.1);
+    border: none;
+    color: var(--danger-red);
+    font-size: 1.3em;
+    cursor: pointer;
+    line-height: 1;
+    padding: 8px;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.delete-btn:hover {
+    background: var(--danger-red);
+    color: white;
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.delete-btn:active {
+    transform: rotate(90deg) scale(0.95);
+}
+
+.no-transactions {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: var(--radius-default);
+    box-shadow: var(--shadow-subtle);
+    color: var(--text-subtle);
+    font-size: 1.1em;
+    border: 2px dashed var(--border-light);
+}
+
+/* Notification Area */
+.notification-area {
+    position: relative;
+    width: 60px;
+}
+
+.bell-icon-btn {
+    font-size: 28px;
+    cursor: pointer;
+    padding: 15px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, #0056b3 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    width: 60px;
+    height: 60px;
+    box-shadow: 0 5px 20px rgba(0, 123, 255, 0.4);
+    transition: all 0.3s ease;
+}
+
+.bell-icon-btn:hover {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 8px 30px rgba(0, 123, 255, 0.6);
+}
+
+.bell-icon-btn:active {
+    transform: scale(0.95);
+}
+
+.badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    padding: 4px 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--danger-red) 0%, #c82333 100%);
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    box-shadow: 0 3px 10px rgba(220, 53, 69, 0.5);
+    animation: badgePulse 2s infinite;
+}
+
+@keyframes badgePulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+.completed-orders-container {
+    position: absolute;
+    top: 75px;
+    right: 0;
+    width: 350px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+    display: none;
+    max-height: 500px;
+    overflow-y: auto;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.completed-orders-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.completed-orders-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.completed-orders-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, #0056b3 100%);
+    border-radius: 10px;
+}
+
+/* Order Cards */
+.order-card {
+    border: none;
+    padding: 20px;
+    margin: 15px;
+    border-radius: 12px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.order-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.order-card img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease;
+}
+
+.order-card img:hover {
+    transform: scale(1.08);
+}
+
+.order-details {
+    flex-grow: 1;
+}
+
+.order-details h4 {
+    color: var(--text-dark);
+    margin-bottom: 5px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.order-details p {
+    color: var(--text-subtle);
+    font-size: 14px;
+    margin: 3px 0;
+}
+
+.order-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.order-actions button {
+    padding: 10px 18px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.complete-btn {
+    background: linear-gradient(135deg, var(--success-green) 0%, #218838 100%);
+    color: white;
+}
+
+.complete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+}
+
+.delete-btn {
+    background: linear-gradient(135deg, var(--danger-red) 0%, #c82333 100%);
+    color: white;
+}
+
+.order-actions .delete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+}
+
+.order-actions button:active {
+    transform: translateY(0) scale(0.98);
+}
+
+#pending_orders_list .order-card {
+    display: block;
+    text-align: center;
+    background: white;
+    border: 2px solid var(--border-light);
+}
+
+#pending_orders_list .order-card:hover {
+    border-color: var(--primary-blue);
+    transform: translateY(-5px);
+}
+
+#pending_orders_list .order-card img {
+    width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+#pending_orders_list .order-actions {
+    margin-top: 15px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    body {
+        padding: 15px;
+    }
+
+    .dashboard {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .notification-area {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .completed-orders-container {
+        width: 100%;
+        right: auto;
+        left: 0;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+
+    .transaction-card {
+        padding: 20px;
+    }
+
+    .total-amount {
+        font-size: 1.5em;
+    }
+
+    h2 {
+        font-size: 1.5em;
+    }
+}
+    </style>
+</head>
+<body onload="initializeSampleData(); loadTransactionHistory()">
+<div class="header-controls">
+        <a href="user.html" class="back-button">← Back to Home/User Page</a>
+    </div>
+    <div class="container">
+        <h2>Transaction History (Receipts)</h2>
+        <div id="history-list">
+            </div>
+    </div>
+    
+
+    <script>
+        const TRANSACTION_HISTORY_KEY = 'transaction_history';
+        const historyList = document.getElementById('history-list');
+
+        /**
+         * Initializes sample data in Local Storage if none exists.
+         * I-apil ang 'code' sa items array sa sample data.
+         */
+        window.initializeSampleData = function() {
+            if (!localStorage.getItem(TRANSACTION_HISTORY_KEY)) {
+                const sampleTransactions = [
+                    {
+                        id: 'ORD-1001',
+                        date: '2025-10-15 14:30',
+                        total: '₱3,500.00',
+                        itemCount: 3,
+                        method: 'Credit Card',
+                        items: [
+                            { name: '4K Smart TV', quantity: 1, price: '3000.00', code: 'PROD-001' }, 
+                            { name: 'HDMI Cable', quantity: 2, price: '250.00', code: 'PROD-005' }   
+                        ]
+                    },
+                    {
+                        id: 'ORD-1002',
+                        date: '2025-10-14 09:15',
+                        total: '₱499.50',
+                        itemCount: 5,
+                        method: 'Cash on Delivery',
+                        items: [
+                            { name: 'Wireless Mouse', quantity: 1, price: '199.50', code: 'PROD-010' }, 
+                            { name: 'AA Batteries (4-pack)', quantity: 4, price: '75.00', code: 'PROD-015' }
+                        ]
+                    }
+                ];
+                localStorage.setItem(TRANSACTION_HISTORY_KEY, JSON.stringify(sampleTransactions));
+            }
+        };
+
+        /**
+         * Loads and renders all transactions from Local Storage.
+         */
+        window.loadTransactionHistory = function() {
+            const historyData = localStorage.getItem(TRANSACTION_HISTORY_KEY);
+            // I-reverse ang order para ang pinakabag-o nga transaction maoy naa sa taas
+            const transactions = JSON.parse(historyData || '[]').reverse(); 
+            
+            historyList.innerHTML = ''; 
+
+            if (transactions.length === 0) {
+                historyList.innerHTML = '<div class="no-transactions">You have no past transactions yet.</div>';
+                return;
+            }
+
+            transactions.forEach((tx, index) => {
+                historyList.innerHTML += createTransactionCard(tx, index);
+            });
+        };
+
+        /**
+         * UPDATED: Creates the HTML structure for a single transaction card.
+         * Karon, i-display na ang Code Number sa Item Details.
+         */
+        function createTransactionCard(tx, index) {
+            // Build the detailed list of items (Name, Quantity, and Price)
+            const itemsHtml = tx.items.map(item => `
+                <div class="item">
+                    <span>${item.quantity}x ${item.name} <strong>(Code: ${item.code || 'N/A'})</strong></span>
+                    <span>₱${(parseFloat(item.price) * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            return `
+                <div class="transaction-card" data-index="${index}">
+                    <button class="delete-btn" onclick="deleteTransaction(${index})" title="Delete Transaction">
+                        &times;
+                    </button>
+                    
+                    <div class="header-row">
+                        <div class="id-date-group">
+                            <div class="transaction-id">ID: ${tx.id}</div>
+                            <div>${tx.date}</div>
+                        </div>
+                        <div class="total-amount">${tx.total}</div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span>Items Purchased: ${tx.itemCount}</span>
+                        <span class="payment-method">${tx.method}</span>
+                    </div>
+
+                    <span class="items-toggle" onclick="toggleItems(this)">
+                        Show Item Details
+                    </span>
+                    <div class="items-list">
+                        ${itemsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Deletes a transaction from Local Storage by index and reloads the list.
+         */
+        window.deleteTransaction = function(index) {
+            if (!confirm("Are you sure you want to permanently delete this transaction record?")) {
+                return;
+            }
+
+            const historyData = localStorage.getItem(TRANSACTION_HISTORY_KEY);
+            let transactions = JSON.parse(historyData || '[]');
+
+            // Tungod kay gi-reverse ang display, kinahanglan nato i-reverse ang index bago i-delete
+            const originalIndex = transactions.length - 1 - index; 
+
+            // Remove the transaction at the specified index
+            transactions.splice(originalIndex, 1); 
+
+            // Save the updated list back to Local Storage
+            localStorage.setItem(TRANSACTION_HISTORY_KEY, JSON.stringify(transactions));
+
+            // Reload the list to update the display
+            loadTransactionHistory();
+        };
+
+        /**
+         * Toggles the visibility of the detailed items list for a transaction.
+         */
+        window.toggleItems = function(toggler) {
+            const list = toggler.nextElementSibling;
+            if (list.style.display === 'block') {
+                list.style.display = 'none';
+                toggler.textContent = 'Show Item Details';
+            } else {
+                list.style.display = 'block';
+                toggler.textContent = 'Hide Item Details';
+            }
+        };
+
+    </script>
+
+</body>
+</html>

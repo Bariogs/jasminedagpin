@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Product Management</title>
+    <style>
+  /* --- 1. Global Variables & Reset (Refined) --- */
+:root {
+    /* Color Palette */
+    --primary: #5a7dff; /* A clean, modern blue for actions/branding */
+    --secondary: #28a745; /* Green for success/price */
+    --danger: #dc3545; /* Red for delete/error */
+    --background: #f0f4f8; /* Very subtle light blue-gray background */
+    --card-bg: #ffffff;
+    --text-dark: #34495e; /* Dark slate text */
+    --border-light: #e0e6ed;
+    
+    /* Spacing & Radii */
+    --radius-default: 10px;
+    --shadow-light: 0 4px 15px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+body {
+    /* Switched to a more universal, clean font stack */
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0; 
+    padding: 0; /* Remove body padding; container handles spacing */
+    background-color: var(--background); 
+    color: var(--text-dark);
+    min-height: 100vh;
+}
+
+/* --- 2. Form Container (Enhanced) --- */
+.container {
+    background-color: var(--card-bg);
+    padding: 40px; 
+    border-radius: var(--radius-default); 
+    /* Increased shadow for better lift */
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1); 
+    max-width: 480px; /* Slightly wider form */
+    margin: 60px auto 40px; /* More vertical space */
+    border-top: 8px solid var(--primary); /* Thicker accent line */
+    transition: transform 0.3s ease;
+}
+.container:hover {
+    transform: translateY(-2px); /* Subtle hover lift for the form */
+}
+
+h2 {
+    text-align: center;
+    color: var(--primary); 
+    margin-bottom: 35px;
+    font-weight: 700;
+    font-size: 2em; 
+    letter-spacing: -0.5px;
+}
+
+/* --- 3. Input & Label (Enhanced) --- */
+label {
+    display: block;
+    margin-bottom: 8px; /* More space */
+    font-weight: 600; /* Bolder label */
+    color: var(--text-dark);
+    font-size: 1em; 
+}
+
+input[type="text"],
+input[type="number"],
+input[type="file"] {
+    width: 100%;
+    padding: 14px; /* Taller input fields for better click targets */
+    margin-bottom: 30px; 
+    border: 1px solid var(--border-light); /* Thinner initial border */
+    border-radius: var(--radius-default);
+    box-sizing: border-box;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    font-size: 1.05em; 
+}
+input[type="text"]:focus,
+input[type="number"]:focus {
+    border-color: var(--primary); 
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(90, 125, 255, 0.2); /* Focus ring effect */
+}
+
+/* --- 4. Button (Enhanced) --- */
+#productForm button {
+    background-color: var(--primary); 
+    color: white;
+    padding: 15px 20px; /* More padding */
+    border: none;
+    border-radius: var(--radius-default); 
+    cursor: pointer;
+    width: 100%; 
+    font-size: 1.1em;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 10px rgba(90, 125, 255, 0.4); /* Primary button shadow */
+    transition: background-color 0.3s ease, transform 0.2s, box-shadow 0.3s;
+}
+#productForm button:hover {
+    background-color: #4a6ce7; /* Darker primary */
+    transform: translateY(-2px); /* More noticeable lift */
+    box-shadow: 0 6px 15px rgba(90, 125, 255, 0.6);
+}
+
+/* --- 5. Message Boxes (Refined) --- */
+#message, #error-message {
+    margin-top: 20px;
+    padding: 15px; /* More padding */
+    border-radius: var(--radius-default);
+    text-align: center;
+    font-weight: 600;
+    display: none;
+    font-size: 1em;
+}
+.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* ---------------------------------------- */
+/* DASHBOARD AND CARD ENHANCEMENTS */
+/* ---------------------------------------- */
+
+#dashboard {
+    max-width: 1100px; /* Wider dashboard for more content */
+    margin: 60px auto;
+    padding: 0 20px; /* Padding for small screens */
+}
+h3 {
+    color: var(--text-dark);
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: 1.8em; 
+    font-weight: 700;
+    border-bottom: 2px solid var(--border-light);
+    padding-bottom: 10px;
+}
+.product-list {
+    display: grid;
+    /* Allows for up to 4 columns on large screens, max 250px wide */
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+    gap: 35px; /* Increased gap */
+}
+.product-card {
+    background-color: var(--card-bg);
+    padding: 25px; /* More padding inside card */
+    border-radius: var(--radius-default);
+    box-shadow: var(--shadow-light);
+    text-align: center;
+    position: relative; 
+    flex-direction: column;
+    justify-content: space-between; 
+    transition: transform 0.3s ease, box-shadow 0.3s ease; 
+}
+.product-card:hover {
+    transform: translateY(-5px); /* Stronger lift on hover */
+    box-shadow: var(--shadow-hover); 
+}
+
+.product-card img {
+    width: 100%; /* Make image flexible within card padding */
+    max-width: 200px; 
+    height: 200px;
+    object-fit: cover; 
+    border-radius: 8px; 
+    margin: 0 auto 20px; 
+    border: 2px solid var(--primary); /* Thinner border for image */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
+}
+
+.product-card h4 {
+    font-size: 1.25em; /* Larger title */
+    color: var(--text-dark);
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.product-card p {
+    color: var(--secondary); /* Consistent green for price */
+    font-weight: 800;
+    font-size: 1.4em;
+    margin-bottom: 15px; 
+}
+
+/* --- Status Indicators (Refined) --- */
+.product-status {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 5px 12px;
+    border-radius: 50px; /* Pill shape */
+    font-weight: 700;
+    font-size: 0.75em;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.status-posted {
+    background-color: var(--secondary); /* Green */
+    color: white;
+}
+
+.status-unposted {
+    background-color: #ffc107; /* Amber/Yellow */
+    color: #333;
+}
+
+/* --- Action Buttons (Refined) --- */
+.action-buttons {
+    margin-top: 15px;
+}
+.toggle-post-btn, .delete-btn {
+    border: none;
+    padding: 12px 10px; 
+    border-radius: var(--radius-default);
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    width: 100%; 
+    transition: background-color 0.3s ease, transform 0.2s;
+    margin-top: 10px; 
+}
+
+.toggle-post-btn {
+    background-color: #17a2b8; /* Info/Teal color */
+    color: white;
+}
+.toggle-post-btn:hover {
+    background-color: #138496;
+    transform: translateY(-1px); 
+}
+
+.delete-btn {
+    background-color: var(--danger);
+    color: white;
+}
+.delete-btn:hover {
+    background-color: #c82333;
+    transform: translateY(-1px); 
+}
+
+
+/* Idugang kining mga bag-ong styles sa imong <style> block sa admin.html */
+
+/* --- ADMIN NAVIGATION BUTTONS STYLES --- */
+
+/* Container for the navigation buttons at the top */
+.top-nav-buttons {
+    text-align: center;
+    /* Limit width like the main container */
+    max-width: 1100px; 
+    margin: 20px auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: center; /* Center the buttons */
+    gap: 20px; /* Space between buttons */
+}
+
+/* Base style for all top navigation buttons (links) */
+.top-nav-buttons a {
+    flex-grow: 1; /* Make them expand equally */
+    max-width: 300px;
+    padding: 15px 25px;
+    border-radius: var(--radius-default);
+    font-size: 1.1em;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    /* Clean, subtle shadow for 3D effect */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); 
+}
+
+/* Style for the 'View Pending Orders' button */
+.pending-orders-button {
+    /* Color for action/alert: Use a bright, noticeable orange */
+    background-color: #ff9800; /* Distinct orange */
+    color: var(--text-dark); /* Dark text for contrast */
+    border: 2px solid #ff9800;
+}
+
+.pending-orders-button:hover {
+    background-color: #e68900;
+    box-shadow: 0 6px 15px rgba(255, 152, 0, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Style for the 'Product Management' button (Current Page) */
+.admin-products-button {
+    /* Primary blue/main color to indicate the active page */
+    background-color: var(--primary); 
+    color: white;
+    border: 2px solid var(--primary);
+    cursor: default; /* Indicate it's the active page */
+    opacity: 0.7; /* Make it slightly dimmer since it's the current page */
+}
+
+.admin-products-button:hover {
+    /* No visual movement on hover since it's the active page */
+    background-color: var(--primary); 
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transform: none; 
+}
+
+
+/* I-adjust ang container margin aron dili mag-overlap sa bag-ong buttons */
+.container {
+    /* I-adjust ang margin aron ang buttons ug ang container magka-distansya */
+    margin: 20px auto 40px; 
+}
+
+
+</style>
+    </style>
+</head>
+<body onload="loadProducts()">
+
+<div class="container">
+    <h2>Add New Product</h2>
+
+    <div id="message" class="success"></div>
+    <div id="error-message" class="error" style="display: none;"></div>
+
+    <form id="productForm" enctype="multipart/form-data">
+        
+        <label for="product-name">Product Name:</label>
+        <input type="text" id="product-name" name="name" required placeholder="e.g., Luxury T-Shirt">
+
+        <label for="product-price">Price (₱):</label>
+        <input type="number" id="product-price" name="price" step="0.01" min="0" required placeholder="e.g., 29.99">
+        
+        <label for="product-picture">Product Picture:</label>
+        <input type="file" id="product-picture" name="picture" accept="image/*" required>
+
+        <button type="submit">Add Product to Dashboard</button>
+        
+    </form>
+</div>
+
+
+<div class="top-nav-buttons">
+    <a href="pending_order.html" class="pending-orders-button">
+        📦 View Pending Orders
+    </a>
+</div>
+
+---
+
+<div id="dashboard">
+    <h3>Admin Dashboard View (Data saved in your browser!)</h3>
+    <div class="product-list" id="productList">
+        </div>
+</div>
+
+<script>
+   const productForm = document.getElementById('productForm');
+    const productList = document.getElementById('productList');
+    const messageDiv = document.getElementById('message');
+    const errorDiv = document.getElementById('error-message');
+    
+    // Updated Local Storage Keys
+    const ADMIN_STORAGE_KEY = 'admin_products'; // All products saved by admin
+    const SEARCH_STORAGE_KEY = 'search_products'; // Products approved for the search page
+
+    // Helper function to display messages
+    function displayMessage(element, text, isError = false) {
+        element.textContent = text;
+        element.style.display = 'block';
+        element.className = isError ? 'error' : 'success';
+
+        setTimeout(() => {
+            element.style.display = 'none';
+        }, 3000);
+    }
+
+    /**
+     * Retrieves the list of approved products from Local Storage.
+     * @returns {Array} List of posted product IDs.
+     */
+    function getPostedProducts() {
+        return JSON.parse(localStorage.getItem(SEARCH_STORAGE_KEY) || '[]');
+    }
+
+    /**
+     * Renders a single product card to the DOM.
+     * MODIFIED: Replaced '$' with '₱' for Philippine Peso.
+     */
+    function createProductCard(name, price, imageUrl, productId, isPosted) {
+        const statusClass = isPosted ? 'status-posted' : 'status-unposted';
+        const statusText = isPosted ? 'POSTED' : 'UNPOSTED';
+        const toggleText = isPosted ? 'Unpost from Search' : 'Post to Search';
+
+        return `
+            <div class="product-card" data-product-id="${productId}">
+                <div class="product-status ${statusClass}">${statusText}</div>
+                <img src="${imageUrl}" alt="${name}">
+                <h4>${name}</h4>
+                <p>₱${parseFloat(price).toFixed(2)}</p>
+                <button class="toggle-post-btn" onclick="togglePostStatus('${productId}', '${name}', ${isPosted})">${toggleText}</button>
+                <button class="delete-btn" onclick="deleteProduct('${productId}', '${name}')">Delete</button>
+            </div>
+        `;
+    }
+    
+    // --- Persistence Functions ---
+
+    /**
+     * Loads products from Local Storage on page load.
+     */
+    window.onload = function loadProducts() {
+        const storedAdminData = localStorage.getItem(ADMIN_STORAGE_KEY);
+        const postedProductIds = getPostedProducts().map(p => p.id);
+        
+        if (!storedAdminData) return;
+
+        const products = JSON.parse(storedAdminData);
+        
+        productList.innerHTML = ''; // Clear existing content
+        
+        products.forEach(product => {
+            // Check if the product's ID is in the posted list
+            const isPosted = postedProductIds.includes(product.id);
+            
+            const newCardHTML = createProductCard(
+                product.name, 
+                product.price, 
+                product.dataUrl, 
+                product.id,
+                isPosted
+            );
+            productList.innerHTML += newCardHTML;
+        });
+    }
+
+    /**
+     * Converts a File object (the picture) into a Base64 string for storage. (Unchanged)
+     */
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+            reader.readAsDataURL(file);
+        });
+    }
+
+    /**
+     * Handles the deletion of a product from the UI, Admin list, and Search list.
+     */
+    window.deleteProduct = function(id, name) {
+        if (!confirm(`Are you sure you want to permanently delete "${name}"? This will remove it from ALL storage.`)) {
+            return;
+        }
+
+        // 1. Update the Admin list (ADMIN_STORAGE_KEY)
+        let adminProducts = JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY) || '[]');
+        adminProducts = adminProducts.filter(p => p.id !== id);
+        localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminProducts));
+
+        // 2. Update the Search list (SEARCH_STORAGE_KEY) - just remove the ID
+        let searchProducts = getPostedProducts();
+        searchProducts = searchProducts.filter(p => p.id !== id);
+        localStorage.setItem(SEARCH_STORAGE_KEY, JSON.stringify(searchProducts));
+        
+        // 3. Remove the card from the UI
+        const cardToRemove = document.querySelector(`.product-card[data-product-id="${id}"]`);
+        if (cardToRemove) {
+            cardToRemove.remove();
+            displayMessage(messageDiv, `Deleted! "${name}" has been permanently removed from storage.`);
+        } else {
+            displayMessage(errorDiv, `Error: Could not find product with ID ${id}.`, true);
+        }
+    };
+    
+    /**
+     * Toggles a product's status between POSTED and UNPOSTED to the Search list.
+     */
+    window.togglePostStatus = function(id, name, wasPosted) {
+        let searchProducts = getPostedProducts();
+        let productToToggle = null;
+
+        if (wasPosted) {
+            // UNPOST: Remove from the search_products list
+            searchProducts = searchProducts.filter(p => p.id !== id);
+            displayMessage(messageDiv, `Product "${name}" UNPOSTED and hidden from the search page.`);
+        } else {
+            // POST: Find the full product data from the admin list
+            const adminProducts = JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY) || '[]');
+            productToToggle = adminProducts.find(p => p.id === id);
+
+            if (productToToggle) {
+                 // Add the full product object to the search_products list
+                searchProducts.push(productToToggle);
+                displayMessage(messageDiv, `Product "${name}" POSTED and is now visible on the search page!`);
+            } else {
+                displayMessage(errorDiv, `Error: Product data not found to post.`, true);
+                return;
+            }
+        }
+
+        // Save the updated search list
+        localStorage.setItem(SEARCH_STORAGE_KEY, JSON.stringify(searchProducts));
+        
+        // Re-render the dashboard to update the card status immediately
+        loadProducts(); 
+    };
+    
+    // --- Form Submission Handler (Updated to use new key) ---
+
+    productForm.addEventListener('submit', async function(event) {
+        event.preventDefault(); 
+
+        const name = document.getElementById('product-name').value;
+        const price = document.getElementById('product-price').value;
+        const pictureFile = document.getElementById('product-picture').files[0];
+
+        if (!name || !price || !pictureFile) {
+            displayMessage(errorDiv, 'Please fill out all fields.', true);
+            return;
+        }
+        
+        try {
+            const dataUrl = await fileToBase64(pictureFile); 
+            const productId = Date.now().toString(); 
+
+            const newProduct = {
+                id: productId,
+                name: name,
+                price: price,
+                dataUrl: dataUrl
+            };
+
+            // 1. Get existing products and add the new one to ADMIN list
+            const adminProducts = JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY) || '[]');
+            adminProducts.push(newProduct);
+            localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminProducts));
+
+            // 2. Render the new card (initially unposted)
+            const newCardHTML = createProductCard(name, price, dataUrl, productId, false);
+            productList.innerHTML += newCardHTML;
+
+            displayMessage(messageDiv, `Success! "${name}" added to Admin List. Click 'Post to Search' to make it public.`);
+            productForm.reset(); 
+        } catch (error) {
+            console.error("Image processing error:", error);
+            displayMessage(errorDiv, 'Error processing image file.', true);
+        }
+    });
+</script>
+
+</body>
+</html>
